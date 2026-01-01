@@ -95,7 +95,7 @@
     "playwright": "^1.56.1",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.7.1",
-    "turbo": "^2.6.0",
+    "turbo": "^2.7.2",
     "typescript": "catalog:"
   }
 }
