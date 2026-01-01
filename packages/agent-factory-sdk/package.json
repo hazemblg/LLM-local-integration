@@ -25,7 +25,7 @@
     "@aws-sdk/client-s3": "^3.936.0",
     "@aws-sdk/credential-providers": "^3.936.0",
     "@built-in-ai/core": "^2.0.1",
-    "@built-in-ai/transformers-js": "^0.3.3",
+    "@built-in-ai/transformers-js": "^0.3.4",
     "@built-in-ai/web-llm": "^0.3.1",
     "@duckdb/node-api": "1.4.2-r.1",
     "@mlc-ai/web-llm": "^0.2.79",
