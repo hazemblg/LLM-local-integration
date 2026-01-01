@@ -5,6 +5,34 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 
 import tailwindCssVitePlugin from '@qwery/tailwind-config/vite';
 
+// Plugin to exclude Node-only extensions from import analysis
+function excludeNodeExtensionsPlugin(): Plugin {
+  const nodeOnlyExtensions = [
+    '@qwery/extension-clickhouse-node',
+    '@qwery/extension-duckdb',
+    '@qwery/extension-gsheet-csv',
+    '@qwery/extension-json-online',
+    '@qwery/extension-mysql',
+    '@qwery/extension-parquet-online',
+    '@qwery/extension-postgresql',
+    '@qwery/extension-youtube-data-api-v3',
+    '@qwery/extension-neon',
+    '@qwery/extension-supabase',
+    '@qwery/extension-s3',
+  ];
+
+  return {
+    name: 'exclude-node-extensions',
+    enforce: 'pre',
+    resolveId(id) {
+      if (nodeOnlyExtensions.some((ext) => id === ext || id.startsWith(ext + '/'))) {
+        return { id, external: true };
+      }
+      return null;
+    },
+  };
+}
+
 // Plugin to set correct MIME type for WASM files
 function wasmMimeTypePlugin(): Plugin {
   return {
@@ -52,9 +80,22 @@ export default defineConfig(({ command }) => ({
       '@duckdb/node-bindings-darwin-arm64',
       '@duckdb/node-bindings-darwin-x64',
       '@duckdb/node-bindings-win32-x64',
+      // Node-only extensions
+      '@qwery/extension-clickhouse-node',
+      '@qwery/extension-duckdb',
+      '@qwery/extension-gsheet-csv',
+      '@qwery/extension-json-online',
+      '@qwery/extension-mysql',
+      '@qwery/extension-parquet-online',
+      '@qwery/extension-postgresql',
+      '@qwery/extension-youtube-data-api-v3',
+      '@qwery/extension-neon',
+      '@qwery/extension-supabase',
+      '@qwery/extension-s3',
     ],
   },
   plugins: [
+    excludeNodeExtensionsPlugin(), // Must run first to exclude Node-only extensions
     wasmMimeTypePlugin(), // Must run early to set MIME types before other plugins
     devtoolsJson(),
     reactRouter(),
@@ -84,6 +125,14 @@ export default defineConfig(({ command }) => ({
           return true;
         }
         if (id.startsWith('node:')) return true;
+        // Exclude all extensions except -web and -wasm which are browser-only
+        if (
+          id.startsWith('@qwery/extension-') &&
+          !id.includes('-web') &&
+          !id.includes('-wasm')
+        ) {
+          return true;
+        }
         return false;
       },
     },
@@ -95,6 +144,18 @@ export default defineConfig(({ command }) => ({
       '@duckdb/node-api',
       '@duckdb/duckdb-wasm',
       '@qwery/agent-factory-sdk',
+      // Exclude Node-only extensions
+      '@qwery/extension-clickhouse-node',
+      '@qwery/extension-duckdb',
+      '@qwery/extension-gsheet-csv',
+      '@qwery/extension-json-online',
+      '@qwery/extension-mysql',
+      '@qwery/extension-parquet-online',
+      '@qwery/extension-postgresql',
+      '@qwery/extension-youtube-data-api-v3',
+      '@qwery/extension-neon',
+      '@qwery/extension-supabase',
+      '@qwery/extension-s3',
     ],
     entries: [
       './app/root.tsx',
